@@ -1566,13 +1566,12 @@ function PlantHistory({ history, onHistoryChange, onGoAnalizar, confirm, toast }
     setExportingId(item.id)
     try {
       await exportAnalisisPDF({
-        diseaseLabel: diseaseMeta(item.enfermedad).label,
+        clase: item.enfermedad,
         affectedPercent: affectedOf(item),
         severity: item.severidad,
         fecha: item.fecha,
-        originalImg: item.imagen ?? null,
-        xaiImg: item.xaiImage ?? null,
-        recommendations: recommendationsFor(item.enfermedad),
+        // La imagen de detección guardada (si existe); si no, la foto original
+        imagen: (itemKey(item) !== 'sano' && item.resultadoImage) || item.imagen || null,
       })
     } catch {
       toast('No se pudo generar el PDF.', 'error')

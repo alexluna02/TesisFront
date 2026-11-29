@@ -1177,6 +1177,7 @@ export default function Analizar({ onHistoryChange, onAnalysisSaved, history = [
   const [step, setStep]               = useState(-1)
   const [error, setError]             = useState('')
   const [result, setResult]           = useState(null)
+  const [analizadoEn, setAnalizadoEn] = useState(null)   // instante del análisis (para el informe PDF)
   const [maskBase64, setMaskBase64]   = useState(null)
   const [timings, setTimings]         = useState(null)
   const modelLoadMs                   = useModelLoadTime()
@@ -1247,14 +1248,23 @@ export default function Analizar({ onHistoryChange, onAnalysisSaved, history = [
     if (!result) return
     setExportingPdf(true)
     try {
+      // En el informe va la imagen de detección (original + zona afectada); si no la hay, la original
+      const deteccion = !isHealthy && maskBase64 ? await annotatedImageDataUrl({
+        originalSrc:    previewDataUrl || preview,
+        maskBase64,
+        targetClassId:  Number(result.target_class_id),
+        label:          disease?.label ?? result.target_class,
+        confidence:     result.model_confidence ?? result.confidence,
+        highlightColor: disease?.barColor ?? '#ef4444',
+        maxSide:        1400,
+        quality:        0.9,
+      }).catch(() => null) : null
       await exportAnalisisPDF({
-        diseaseLabel:    disease?.label ?? result.target_class,
+        clase:           result.target_class,
         affectedPercent: result.confidence,
         severity,
-        fecha:           new Date().toISOString(),
-        originalImg:     previewDataUrl,
-        xaiImg:          result.xai_base64_png ? `data:image/png;base64,${result.xai_base64_png}` : null,
-        recommendations: recs,
+        fecha:           analizadoEn ?? new Date().toISOString(),
+        imagen:          deteccion || previewDataUrl || preview,
       })
     } finally {
       setExportingPdf(false)
@@ -1304,6 +1314,7 @@ export default function Analizar({ onHistoryChange, onAnalysisSaved, history = [
       })
 
       setStep(2)
+      setAnalizadoEn(new Date().toISOString())
       setResult(data)
 
       setStep(3)

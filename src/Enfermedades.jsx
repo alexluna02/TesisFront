@@ -18,7 +18,8 @@ import hojasDeco from './Imagenes/inicio-hojas.png'
 // ── Enfermedades del maíz que detecta AgroScan (imágenes recortadas de la maqueta del usuario) ──
 // «tipo» es el tipo de patógeno; el texto corto y los síntomas clave son los de la maqueta, y la
 // descripción, síntomas, condiciones y manejo del detalle son los de la guía anterior.
-const DISEASES = [
+// También la usa el informe PDF (exportPDF.js) para los síntomas principales
+export const DISEASES = [
   {
     key: 'roya',
     name: 'Roya',
